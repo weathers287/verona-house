@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verona House with JULIET</title>
+<meta name="claude:search" content="An interactive 3D walkthrough of a modern luxury house, with a lifelike AI receptionist called JULIET at the front desk. Scroll or use the arrows to glide from the pool outside through reception, kitchen, living room, games room, bedroom and bath, switch between day, dusk and night, and chat with JULIET by text or voice. Realistic, warm architectural render style with soft baked light: travertine, walnut, black marble. Also: virtual house tour, architecture visualisation, show home.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6efe4;--dim:#d3c6b4;--hair:rgba(246,239,228,.34);--panel:rgba(24,19,15,.86);--glow:#ffc48a;--gut:clamp(16px,3.6vw,56px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#15110e}
+body{color:var(--ink);font:400 16px/1.5 Jost,"Century Gothic",Futura,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;transition:opacity .22s}#view:active{cursor:grabbing}
+.shade{position:fixed;left:0;right:0;pointer-events:none}.shade.t{top:0;height:130px;background:linear-gradient(rgba(12,9,7,.55),transparent)}.shade.b{bottom:0;height:240px;background:linear-gradient(transparent,rgba(12,9,7,.58))}
+/* hairlines, as on a drawing sheet */
+.v,.h{position:fixed;background:var(--hair);pointer-events:none}.v{left:calc(var(--gut) - 1px);top:0;bottom:0;width:1px}.h{top:68px;left:0;right:0;height:1px}
+header{position:fixed;top:0;left:var(--gut);right:var(--gut);height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-left:18px}
+header strong{font-weight:400;font-size:21px;white-space:nowrap;display:flex;align-items:center;gap:10px}header svg{display:block}
+#light{display:flex;gap:4px}#light button{min-height:44px;padding:0 14px;color:var(--dim);position:relative}#light button[aria-pressed=true]{color:#fff}#light button[aria-pressed=true]::after{content:"";position:absolute;left:14px;right:14px;bottom:8px;height:1px;background:var(--glow)}
+header .r{display:flex;align-items:center;gap:10px}claude-share{--claude-color:#f6efe4;--claude-background:transparent}
+#foot{position:fixed;left:var(--gut);right:var(--gut);bottom:22px;display:flex;align-items:flex-end;gap:28px;padding-left:18px;pointer-events:none}#foot>*{pointer-events:auto}
+#plan{width:182px;flex:none;overflow:visible}#plan rect{fill:rgba(20,15,11,.38);stroke:rgba(246,239,228,.62);stroke-width:1;cursor:pointer;transition:fill .3s}#plan rect.pool{fill:rgba(110,200,200,.18)}#plan [data-r]:hover rect{fill:rgba(255,196,138,.24)}#plan [data-r][aria-current=true] rect{fill:rgba(255,196,138,.42)}#plan .gap{stroke:#2a211a;stroke-width:3;pointer-events:none}#dot{pointer-events:none}
+#room{flex:1;transition:opacity .26s,transform .26s;pointer-events:none!important}#room.swap{opacity:0;transform:translateY(8px)}#room h1{font-weight:300;font-size:clamp(32px,4.2vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance;text-shadow:0 1px 24px rgba(0,0,0,.5)}#room p{margin:0;font-size:17px;max-width:44ch;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.nav{display:flex;align-items:center;gap:8px;flex:none}.nav .a{width:48px;height:48px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;background:rgba(20,15,11,.4)}.nav .a:hover{background:rgba(255,196,138,.24)}
+#ask{height:48px;padding:0 20px 0 14px;border-radius:24px;background:var(--ink);color:#1c1510;display:flex;align-items:center;gap:10px;font-weight:500;white-space:nowrap}#ask:hover{background:#fff}#ask .o{width:22px;height:22px;display:block}#ask.ping .o{animation:p 1.6s infinite}@keyframes p{50%{transform:scale(1.25)}}
+.hot{position:fixed;left:0;top:0;width:44px;height:44px;display:grid;place-items:center;transition:opacity .4s}.hot i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 0 6px rgba(255,255,255,.18);display:grid;place-items:center;transition:transform .2s}.hot i::after{content:"";width:6px;height:6px;border-radius:50%;background:#2b2019}.hot:hover i{transform:scale(1.15)}.moving .hot{opacity:0;pointer-events:none}
+#card{position:fixed;left:0;top:0;width:260px;padding:14px 16px;background:var(--panel);border-radius:4px}#card h2{font-size:18px;font-weight:500;margin:0 0 4px;line-height:1.2}#card p{margin:0;color:var(--dim)}
+#chat{position:fixed;right:var(--gut);top:92px;bottom:96px;width:372px;max-height:620px;margin-block:auto 0;background:var(--panel);border-radius:6px;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);visibility:hidden;transition:opacity .35s,transform .35s,visibility .35s}
+.chat #chat{opacity:1;transform:none;visibility:visible}.chat #ask{visibility:hidden}
+#chat .top{display:flex;align-items:center;gap:12px;padding:14px 8px 12px 18px;border-bottom:1px solid rgba(246,239,228,.16)}#chat .top div{flex:1}#chat h2{margin:0;font-size:20px;font-weight:400;line-height:1.15}#state{font-size:14px;color:var(--dim)}
+#voice{min-height:44px;padding:0 10px;font-size:15px;color:var(--dim);display:flex;align-items:center;gap:6px;white-space:nowrap}#voice[aria-pressed=true]{color:var(--glow)}#close{width:44px;height:44px;display:grid;place-items:center}
+#log{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}#log p{margin:0;max-width:92%;overflow-wrap:anywhere}#log .user{align-self:flex-end;background:rgba(255,196,138,.20);padding:8px 13px;border-radius:14px 14px 3px 14px}#log .wait::before{content:"";display:inline-block;width:34px;height:8px;background:radial-gradient(circle at 4px 4px,var(--glow) 3px,transparent 3.6px) 0 0/13px 8px;animation:w 1.1s infinite}@keyframes w{50%{opacity:.3}}
+#chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}#chips button{min-height:40px;padding:0 14px;border:1px solid rgba(246,239,228,.32);border-radius:20px;font-size:15px}#chips button:hover{background:rgba(255,196,138,.2)}
+#mode{margin:0;padding:0 18px 10px;font-size:14px;color:var(--dim)}
+#form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(246,239,228,.16)}#say{flex:1;height:46px;padding:0 14px;background:rgba(246,239,228,.09);border:0;border-radius:4px;font-size:16px}#say::placeholder{color:#b8aa98}#mic,#send{width:46px;height:46px;border-radius:4px;display:grid;place-items:center;flex:none}#mic[aria-pressed=true]{background:var(--glow);color:#1c1510}#send{background:var(--ink);color:#1c1510}#send:disabled{opacity:.45}
+#load{position:fixed;inset:0;background:#15110e;display:grid;place-content:center;justify-items:start;gap:14px;padding:24px;transition:opacity 1.2s;z-index:9}#load.done{opacity:0;pointer-events:none}#load.stuck{pointer-events:none;background:linear-gradient(#1b2238,#6b3f2a 70%,#15110e)}#load b{font-weight:300;font-size:clamp(36px,7vw,64px);line-height:1}#load div{width:min(320px,70vw);height:1px;background:rgba(246,239,228,.22)}#bar{display:block;height:1px;background:var(--glow);transform:scaleX(0);transform-origin:0 0;transition:transform .3s}#load span{color:var(--dim);max-width:34ch}
+@media(max-width:860px){#plan{width:118px}#foot{gap:16px;flex-wrap:wrap;bottom:16px}#room{flex:1 1 200px}.nav{width:100%}#ask{margin-left:auto}#room p{font-size:16px}
+#chat{left:0;right:0;top:auto;bottom:0;width:auto;height:min(56%,480px);border-radius:10px 10px 0 0;transform:translateY(24px)}.chat #foot{visibility:hidden}.chat #ask{visibility:hidden}}
+@media(max-width:520px){header{padding-left:12px}#foot{padding-left:12px}header strong{font-size:18px}header strong svg{display:none}#light button{padding:0 8px}#light button[aria-pressed=true]::after{left:8px;right:8px}#plan{width:96px}#room h1{font-size:32px}}
+@media(max-height:560px){#plan{display:none}#room p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of Verona House. Drag to look around, scroll to move from room to room."></canvas>
+<div class="shade t"></div><div class="shade b"></div><div class="v"></div><div class="h"></div>
+<div id="hots"></div><div id="card" hidden><h2 id="cardh"></h2><p id="cardp"></p></div>
+<header>
+  <strong><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 20V9h18v11M5 9V3h15v6M8 20v-6h5v6"/></svg>Verona House</strong>
+  <div class="r"><div id="light" role="group" aria-label="Time of day"><button data-l="day" id="l-day" aria-pressed="false">Day</button><button data-l="dusk" id="l-dusk" aria-pressed="true">Dusk</button><button data-l="night" id="l-night" aria-pressed="false">Night</button></div><claude-share></claude-share></div>
+</header>
+<div id="foot">
+  <svg id="plan" viewBox="-3 -3 178 142" role="group" aria-label="Floor plan. Choose a room.">
+    <g data-r="5" tabindex="0" role="button" aria-label="Bedroom"><rect x="0" y="0" width="54" height="54"/></g>
+    <g data-r="4" tabindex="0" role="button" aria-label="Games room"><rect x="54" y="0" width="48" height="54"/></g>
+    <g data-r="3" tabindex="0" role="button" aria-label="Living room"><rect x="102" y="0" width="54" height="54"/></g>
+    <g data-r="6" tabindex="0" role="button" aria-label="Bath"><rect x="0" y="54" width="54" height="54"/></g>
+    <g data-r="1" tabindex="0" role="button" aria-label="Reception"><rect x="54" y="54" width="48" height="54"/></g>
+    <g data-r="2" tabindex="0" role="button" aria-label="Kitchen and bar"><rect x="102" y="54" width="54" height="54"/></g>
+    <g data-r="0" tabindex="0" role="button" aria-label="Arrival, outside"><rect class="pool" x="107" y="122" width="53" height="17"/></g>
+    <path class="gap" d="M70 108h15M102 69v21M108 54h17M102 22v20M54 36v13M34 54h14M54 83v13"/>
+    <g id="dot"><path d="M0 0L-10 -19A22 22 0 0 1 10 -19Z" fill="rgba(255,196,138,.35)"/><circle r="4" fill="#fff"/></g>
+  </svg>
+  <div id="room" aria-live="polite"><h1 id="name">Verona House</h1><p id="text">Two storeys of travertine and walnut around one long pool.</p></div>
+  <div class="nav">
+    <button class="a" id="prev" aria-label="Previous room"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3L5 9l6 6"/></svg></button>
+    <button class="a" id="next" aria-label="Next room"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3l6 6-6 6"/></svg></button>
+    <button id="ask" aria-expanded="false" aria-controls="chat"><svg class="o" viewBox="0 0 22 22" fill="none" stroke="#a8561f" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="7" r="4.2"/><path d="M3 20c.6-4.6 3.8-6.6 8-6.6s7.400 2 8 6.600M11 13.400v3"/></svg>Talk to JULIET</button>
+  </div>
+</div>
+<section id="chat" aria-label="Chat with JULIET" inert>
+  <div class="top"><div><h2>JULIET</h2><span id="state" role="status">At the desk</span></div><button id="voice" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7v4h3l4 3V4L6 7zM13 6.5a4 4 0 0 1 0 5"/></svg><span>Voice off</span></button><button id="close" aria-label="Close chat"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.5"><path d="M4 4l10 10M14 4L4 14"/></svg></button></div>
+  <div id="log" role="log" aria-live="polite"></div>
+  <div id="chips"><button type="button">Show me the kitchen</button><button type="button">What is your desk made of?</button><button type="button">Make it daytime</button></div>
+  <p id="mode" hidden></p>
+  <form id="form"><input id="say" autocomplete="off" maxlength="500" placeholder="Ask JULIET" aria-label="Message to JULIET"><button type="button" id="mic" aria-label="Speak to JULIET" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6.5" y="2" width="5" height="8.5" rx="2.5"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5"/></svg></button><button id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form>
+</section>
+<div id="load"><b>Verona House</b><div><i id="bar"></i></div><span id="loadtext" role="status">Opening the door</span></div>
+<!-- JULIET's base head and body come from MakeHuman (CC0). Everything else is made for this page. -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
